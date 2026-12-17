@@ -32,7 +32,7 @@ if ($sessionId) {
 <div class="page-header">
   <div>
     <h1>DETA<span>LLE</span></h1>
-    <div style="color:var(--muted);font-size:0.85rem;margin-top:4px;"><?= htmlspecialchars($session['name']) ?></div>
+    <div style="color:var(--muted);font-size:0.85rem;margin-top:4px;">Sesión #<?= $session['id'] ?> <?php if ($session['routine_name']): ?>- <?= htmlspecialchars($session['routine_name']) ?><?php endif; ?></div>
   </div>
   <a href="/history.php" class="btn btn-ghost">← Volver al historial</a>
 </div>
@@ -46,8 +46,8 @@ if ($sessionId) {
     <div class="label">Duración</div>
     <?php
     $dur = '—';
-    if ($session['finished_at']) {
-        $diff = strtotime($session['finished_at']) - strtotime($session['started_at']);
+    if ($session['ended_at']) {
+        $diff = strtotime($session['ended_at']) - strtotime($session['started_at']);
         $dur = floor($diff/60) . ' min';
     }
     ?>
@@ -120,7 +120,7 @@ $query = "SELECT ws.*, r.name AS routine_name,
     COUNT(DISTINCT ss.exercise_id) AS ex_count,
     COUNT(ss.id) AS set_count,
     COALESCE(SUM(ss.weight * ss.reps), 0) AS total_volume,
-    TIMESTAMPDIFF(MINUTE, ws.started_at, ws.finished_at) AS duration_min
+    TIMESTAMPDIFF(MINUTE, ws.started_at, ws.ended_at) AS duration_min
     FROM workout_sessions ws
     LEFT JOIN routines r ON r.id=ws.routine_id
     LEFT JOIN session_sets ss ON ss.session_id=ws.id
@@ -190,7 +190,7 @@ $monthList = $months->fetchAll();
         <tr>
           <td style="white-space:nowrap;color:var(--muted);font-size:0.82rem;"><?= date('d/m/y H:i', strtotime($s['started_at'])) ?></td>
           <td>
-            <div style="font-weight:600;"><?= htmlspecialchars($s['name']) ?></div>
+            <div style="font-weight:600;">Sesión #<?= $s['id'] ?></div>
             <?php if ($s['routine_name']): ?><span class="badge badge-yellow"><?= htmlspecialchars($s['routine_name']) ?></span><?php endif; ?>
           </td>
           <td><?= $s['ex_count'] ?></td>
